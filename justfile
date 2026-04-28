@@ -1,6 +1,7 @@
 session := "zhiying-mocks"
 health_url := "http://localhost:9100/health"
 
+# Spawn uv run zhiying-mocks in tmux, block on /health.
 serve:
   @tmux has-session -t {{session}} 2>/dev/null || tmux new -d -s {{session}} 'uv run zhiying-mocks'
   @just wait
@@ -11,6 +12,7 @@ wait:
     && printf '\033[32m✔\033[0m zhiying-mocks \033[32mReady\033[0m\n' \
     || (printf '\033[31m✗\033[0m zhiying-mocks \033[31mFailed\033[0m\n'; exit 1)
 
+# Kill the tmux session running uv run zhiying-mocks.
 stop:
   @if tmux has-session -t {{session}} 2>/dev/null; then \
      tmux kill-session -t {{session}}; \
