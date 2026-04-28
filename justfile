@@ -12,8 +12,10 @@ wait:
     || (printf '\033[31m✗\033[0m zhiying-mocks \033[31mFailed\033[0m\n'; exit 1)
 
 stop:
-  @tmux kill-session -t {{session}} 2>/dev/null; \
-   printf '\033[32m✔\033[0m zhiying-mocks \033[32mStopped\033[0m\n'
+  @if tmux has-session -t {{session}} 2>/dev/null; then \
+     tmux kill-session -t {{session}}; \
+     printf '\033[32m✔\033[0m zhiying-mocks \033[32mStopped\033[0m\n'; \
+   fi
 
 log:
   @tmux attach -t {{session}}
@@ -23,3 +25,9 @@ lint:
 
 fmt:
   uv run ruff format src
+
+# Remove Python and tooling caches.
+clean:
+  @find src -type d \( -name __pycache__ -o -name .ruff_cache -o -name .mypy_cache \) -exec rm -rf {} + \
+    && rm -rf .ruff_cache .mypy_cache .pytest_cache \
+    && printf '\033[32m✔\033[0m zhiying-mocks \033[32mCleaned\033[0m\n'
