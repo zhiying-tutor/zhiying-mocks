@@ -6,6 +6,7 @@ import signal
 import aio_pika
 
 from .config import Settings
+from .health import serve as serve_health
 from .http_callback import CallbackClient
 from .log import configure_logging, get_logger
 from .runner import declare_and_consume
@@ -31,10 +32,15 @@ async def _main() -> None:
     callback = CallbackClient(settings)
 
     runners = []
+    health_server = None
     try:
         for spec in all_services():
             runner = await declare_and_consume(spec, settings, connection, callback)
             runners.append(runner)
+
+        # Only start the health endpoint *after* all consumers are wired up,
+        # so a 200 from /health truly means "ready to handle messages".
+        health_server = await serve_health(settings.health_host, settings.health_port)
 
         stop_event = asyncio.Event()
         loop = asyncio.get_running_loop()
@@ -45,10 +51,13 @@ async def _main() -> None:
                 # Windows fallback — Ctrl+C raises KeyboardInterrupt instead.
                 pass
 
-        log.info("ready", services=len(runners))
+        log.info("ready", services=len(runners), health_port=settings.health_port)
         await stop_event.wait()
         log.info("shutting_down")
     finally:
+        if health_server is not None:
+            health_server.close()
+            await health_server.wait_closed()
         for runner in runners:
             await runner.stop()
         await callback.aclose()

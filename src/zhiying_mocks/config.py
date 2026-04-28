@@ -44,6 +44,9 @@ class Settings(BaseSettings):
 
     callback_timeout_s: float = Field(default=10.0)
 
+    health_host: str = "0.0.0.0"
+    health_port: int = 9100
+
     def generating_delay_ms(self, service: str) -> int:
         return _env_int(
             f"MOCK_{service.upper()}_GENERATING_DELAY_MS",
