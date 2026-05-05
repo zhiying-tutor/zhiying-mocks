@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import json
-
 from pydantic import BaseModel
 
 from ..config import Settings
@@ -22,21 +20,7 @@ def build_finished(req: BaseModel, settings: Settings) -> dict:
         "## 关键点\n\n- 第一点：核心概念\n- 第二点：常见用法\n- 第三点：易错场景\n\n"
         "## 小结\n\n以上即为本主题的 mock 讲解，仅用于打通端到端流程。\n"
     )
-    mindmap = {
-        "root": {
-            "name": prompt,
-            "children": [
-                {"name": "核心概念", "children": []},
-                {"name": "常见用法", "children": []},
-                {"name": "易错场景", "children": []},
-            ],
-        }
-    }
-    return {
-        "status": "FINISHED",
-        "content": content,
-        "mindmap": json.dumps(mindmap, ensure_ascii=False),
-    }
+    return {"status": "FINISHED", "content": content}
 
 
 SPEC = ServiceSpec(
