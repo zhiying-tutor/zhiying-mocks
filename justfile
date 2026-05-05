@@ -1,5 +1,5 @@
 session := "zhiying-mocks"
-health_url := "http://localhost:9100/health"
+health_url := "http://localhost:9200/health"
 
 # Spawn uv run zhiying-mocks in tmux, block on /health.
 serve:

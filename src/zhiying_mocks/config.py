@@ -26,9 +26,9 @@ class Settings(BaseSettings):
     mock_failure_rate: float = 0.0
     mock_prefetch: int = 16
 
-    mock_video_url: str = "https://www.w3.org/2010/05/sintel/trailer.mp4"
-    mock_code_video_url: str = "https://www.w3.org/2010/05/sintel/trailer.mp4"
-    mock_html_url: str = "https://example.com/mock-interactive.html"
+    mock_video_object_key: str = "knowledge-videos/mock-placeholder.mp4"
+    mock_code_video_object_key: str = "code-videos/mock-placeholder.mp4"
+    mock_html_object_key: str = "interactive-html/mock-placeholder/index.html"
 
     mock_pretest_problem_count: int = 10
     mock_quiz_problem_count: int = 5
@@ -45,7 +45,7 @@ class Settings(BaseSettings):
     callback_timeout_s: float = Field(default=10.0)
 
     health_host: str = "0.0.0.0"
-    health_port: int = 9100
+    health_port: int = 9200
 
     def generating_delay_ms(self, service: str) -> int:
         return _env_int(

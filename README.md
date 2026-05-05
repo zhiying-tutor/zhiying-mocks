@@ -44,8 +44,25 @@ uv run zhiying-mocks                    # 等价 uv run python -m zhiying_mocks
 ## 行为约定
 
 - 消息一到立即 ack，**不重试**；解析失败的消息也直接丢弃并 warn。
-- FINISHED 时按服务返回固定 mock payload：视频/HTML 服务返回环境变量里的 url；讲解返回 markdown + JSON 思维导图；pretest/quiz 返回 N 道四选一题；plan 按 `total_stages × MOCK_PLAN_TASKS_PER_STAGE` 生成阶段树。
+- FINISHED 时按服务返回固定 mock payload：
+  - 视频/互动 HTML 服务返回环境变量里的 `object_key`（默认指向 `zhiying-content` bucket 内的占位路径）；前端拿 key 后通过 `/api/v1/config` 暴露的 `storage.public_base + bucket` 拼出可访问 URL。
+  - 讲解返回 markdown + JSON 思维导图（嵌入 task detail，不走对象存储）。
+  - pretest/quiz 返回 N 道四选一题；plan 按 `total_stages × MOCK_PLAN_TASKS_PER_STAGE` 生成阶段树。
 - FAILED 时只发 `{"status":"FAILED"}`，让后端按记录上的 `cost` 字段退款。
+
+## 占位资源 (E2E 视频/HTML 播放)
+
+mock 默认返回的 `object_key` 不会自动上传文件到 MinIO。如果想走通"前端真的能播 mock 视频 / 加载 mock 互动 HTML"，手动一次性上传到 `zhiying-infra` 启动的 MinIO：
+
+```bash
+# 任意小 mp4 + 简单 html 即可
+docker compose -f ../zhiying-infra/compose.yaml exec minio-init \
+  mc cp /etc/hosts local/zhiying-content/knowledge-videos/mock-placeholder.mp4
+docker compose -f ../zhiying-infra/compose.yaml exec minio-init \
+  mc cp /etc/hosts local/zhiying-content/code-videos/mock-placeholder.mp4
+docker compose -f ../zhiying-infra/compose.yaml exec minio-init \
+  mc cp /etc/hosts local/zhiying-content/interactive-html/mock-placeholder/index.html
+```
 
 ## 不做的事
 

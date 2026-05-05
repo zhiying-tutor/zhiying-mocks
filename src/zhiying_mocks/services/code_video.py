@@ -15,7 +15,7 @@ def build_finished(req: BaseModel, settings: Settings) -> dict:
     assert isinstance(req, GenerateRequest)
     return {
         "status": "FINISHED",
-        "url": settings.mock_code_video_url,
+        "object_key": settings.mock_code_video_object_key,
     }
 
 
